@@ -1,6 +1,6 @@
 # PolicyEngine
 
-**Crate:** `sta-policy-engine` · **Status:** implemented, 12 tests passing, deployed on Stellar testnet
+**Crate:** `sta-policy-engine` · **Status:** implemented, 13 tests passing, deployed on Stellar testnet and mainnet
 
 The PolicyEngine answers one question: _is this treasury action allowed?_ It
 validates the operation, the asset, the amount, the recipient, and the policy
@@ -168,16 +168,18 @@ the live event dumps in `docs/TESTNET_DEPLOYMENT.md` §6.1.
 
 | Key                  | Durability | Holds                                              |
 | -------------------- | ---------- | -------------------------------------------------- |
-| `Initialized`        | Persistent | Whether `initialize` has run                       |
-| `Admin`              | Persistent | The admin `Address`                                |
-| `Version`            | Persistent | The live policy version                            |
+| `Initialized`        | Instance   | Whether `initialize` has run                       |
+| `Admin`              | Instance   | The admin `Address`                                |
+| `Version`            | Instance   | The live policy version                            |
 | `Asset(Address)`     | Persistent | The `AssetRule` for one asset                      |
 | `Recipient(Address)` | Persistent | Whether one recipient is allowed                   |
 | `Operation(Symbol)`  | Persistent | Whether one operation (e.g. `transfer`) is enabled |
 
-All entries — instance-level (`Initialized`/`Admin`/`Version`) and per-entry
-(`Asset`/`Recipient`/`Operation`) alike — share one TTL policy, refreshed by
-every write and by every `validate_policy` read that touches them:
+The three singleton keys (`Initialized`/`Admin`/`Version`) live in instance
+storage and share the contract instance's TTL, so one bump keeps all three
+alive; each `Asset`/`Recipient`/`Operation` entry is persistent, with a TTL of
+its own. Both follow the same policy, refreshed by every write and by every
+`validate_policy` read that touches them:
 
 | Constant                | Ledgers | Approx.  |
 | ----------------------- | ------- | -------- |

@@ -110,7 +110,7 @@ export default defineConfig({
     outline: { level: [2, 3] },
 
     editLink: {
-      pattern: "https://github.com/smart-treasury/docs/edit/main/docs/:path",
+      pattern: "https://github.com/Smart-Treasury-Account-STA/docs/edit/main/:path",
       text: "Edit this page",
     },
 

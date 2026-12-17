@@ -86,17 +86,19 @@ stellar contract build --optimize
 Measured on 2026-09-09 (details in the record's §3.1): the CI recipe
 reproduces the six committed fixtures byte for byte; the same pinned Rust and
 CLI on macOS arm64 reproduce five of seven (`recovery_manager` and
-`smart_account` differ inside the code section, same size, same metadata);
+`smart_account` differ inside the code section with identical metadata;
+`smart_account` also comes out 15 bytes longer);
 a Linux arm64 container reproduces two. The host matters, not how the CLI was
 installed — a release binary and a source build agree on one host and
 disagree across hosts. `scripts/verify_build.sh` automates the comparison
 against the record (`--fixtures-only`, `--wasm-dir`, `--container`).
 
-::: warning Verification script
-At the time of writing, `scripts/verify_build.sh` and the §3.1 notes are on the
-`verify-build` branch of `smart-contracts`, pending merge into `main`. Until
-then, compare hashes by hand: build with the pinned toolchain and
-`sha256sum` each `.wasm` against the table above.
+::: tip Verification script
+`scripts/verify_build.sh` is on `main` in `smart-contracts`.
+`--fixtures-only` compares the six committed fixtures without building, in
+seconds; a full comparison needs stellar-cli 26.0.0 and, to match all seven
+hashes byte for byte, the Linux x86_64 reference host (`--container` runs the
+CI recipe in a linux/amd64 container).
 :::
 
 ## Deploying a treasury

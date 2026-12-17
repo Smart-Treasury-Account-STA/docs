@@ -35,7 +35,7 @@ treasury you deploy, or run the dApp locally against testnet.
 - [ ] The connected wallet holds XLM for fees: about 5 XLM is enough on mainnet for a deploy, a handful of policy writes, and two payments.
 - [ ] A second, existing account to use as payment destination. It must exist on the network (a never-funded `G…` address makes the simulated transaction fail before any contract runs). On testnet, fund it with Friendbot.
 - [ ] Amounts in every form are raw token units with 7 decimals: `10000000` = 1 XLM. Write down the numbers you intend to use before you start.
-- [ ] For the relayer steps: the deployment's `RELAYER_ADMIN_TOKEN`, and an executor account that exists and is funded on the network (`NEXT_PUBLIC_RELAYER_EXECUTOR_ADDRESS` in the deployment's environment).
+- [ ] For the relayer steps: a wallet that signs for the treasury (queueing and **Execute** ask it to sign a message; no operator token is involved), and, on a local run, the server-side `RELAYER_*` variables in `.env.local`: `RELAYER_ADMIN_TOKEN` (any long random string; it signs the wallet sessions and authorizes `pnpm relayer:run`, it never reaches the browser) and an executor account that exists and is funded on the network (`RELAYER_EXECUTOR_SECRET`, `NEXT_PUBLIC_RELAYER_EXECUTOR_ADDRESS`). On the production dApp there is nothing to set up: its executor is funded and a schedule runs due jobs.
 
 ## Walkthrough
 
@@ -131,7 +131,7 @@ retrying.
 1. In "Scheduled payment": asset, destination, **Generate intent ID**, amount, `Max executions` `1`, the suggested `Interval ledgers`, and an `Execution window` whose start is at least 12 ledgers ahead of the current one (about 70 s on mainnet, about 60 s on testnet; the form refuses a shorter lead) and whose end is comfortably later.
 2. **Simulate schedule**, then **Approve & create** (two wallet prompts, as for a payment).
 3. The intent appears in the list with status `pending`. Click **Queue relayer**. The first time, the wallet asks to sign a short message (this opens the session; it is not a transaction). The button then reads **Queued**.
-4. In "Scheduled payment relayer", the job card shows the intent id, `child_sequence 0`, its status, and `ledgers <start> - <end>`.
+4. In "Scheduled payment relayer", the job card shows the intent id, `child_sequence 1`, its status, and `ledgers <start> - <end>`.
 5. Once "Latest ledger" is past the window's start, either wait for the scheduled run (production) or click **Execute** on the card (any environment — a testnet preview has no schedule).
 
 **Expect:** the card flips to `executed` and its note carries the transaction

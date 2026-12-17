@@ -1,6 +1,6 @@
 # Implementation status
 
-Last verified: 2026-09-10.
+Last verified: 2026-09-11.
 
 This page states what exists today across the contracts, the production dApp
 and relayer, the TypeScript SDK, and this documentation. Every other page
@@ -9,22 +9,29 @@ were live.
 
 ## Contracts
 
-All seven production contracts are implemented and tested. All seven are
-deployed on Stellar testnet; six are deployed on Stellar mainnet through
-`account_factory` (`sta-webauthn-verifier` is only needed for passkey signers
-and is not deployed there yet).
+All eight production contracts are implemented, tested, and deployed on
+Stellar testnet. On Stellar mainnet, `account_factory` is deployed and deploys
+the six per-treasury contracts (`sta-webauthn-verifier` is only needed for
+passkey signers and is not deployed there yet).
 
-| Contract                | Status          | Notes                                                                                                                                                 |
-| ----------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sta-smart-account`     | **Implemented** | Root treasury authority, custom account, 37 tests passing. [Reference](/contracts/smart-account)                                                      |
-| `sta-policy-engine`     | **Implemented** | Asset/recipient/operation allowlists, amount caps, policy versioning, fail-closed validation. 12 tests passing. [Reference](/contracts/policy-engine) |
-| `sta-intent-registry`   | **Implemented** | Scheduled-payment lifecycle, execution windows, exactly-once child execution. 14 tests passing.                                                       |
-| `sta-recovery-manager`  | **Implemented** | Guardian quorum, timelocked guardian administration, guardian-pulled freeze, finalized recovery record. 35 tests passing.                             |
-| `sta-transfer-adapter`  | **Implemented** | Narrow, preauthorized single-recipient SAC transfer. 5 tests passing.                                                                                 |
-| `sta-split-adapter`     | **Implemented** | Narrow, preauthorized one-to-many SAC transfer. 8 tests passing.                                                                                      |
-| `sta-webauthn-verifier` | **Implemented** | Real secp256r1/passkey signature verification backing `Signer::External`. 9 tests passing.                                                            |
+| Contract                | Status          | Notes                                                                                                                                                     |
+| ----------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sta-account-factory`   | **Implemented** | Deploys and wires a complete treasury — the six contracts below, minus the verifier — in one transaction, from the WASM hashes it holds. 9 tests passing. |
+| `sta-smart-account`     | **Implemented** | Root treasury authority, custom account, 41 tests passing. [Reference](/contracts/smart-account)                                                          |
+| `sta-policy-engine`     | **Implemented** | Asset/recipient/operation allowlists, amount caps, policy versioning, fail-closed validation. 13 tests passing. [Reference](/contracts/policy-engine)     |
+| `sta-intent-registry`   | **Implemented** | Scheduled-payment lifecycle, execution windows, exactly-once child execution. 20 tests passing.                                                           |
+| `sta-recovery-manager`  | **Implemented** | Guardian quorum, timelocked guardian administration, guardian-pulled freeze, finalized recovery record. 42 tests passing.                                 |
+| `sta-transfer-adapter`  | **Implemented** | Narrow, preauthorized single-recipient SAC transfer. 6 tests passing.                                                                                     |
+| `sta-split-adapter`     | **Implemented** | Narrow, preauthorized one-to-many SAC transfer. 9 tests passing.                                                                                          |
+| `sta-webauthn-verifier` | **Implemented** | Real secp256r1/passkey signature verification backing `Signer::External`. 9 tests passing.                                                                |
 
-120 tests total, `cargo test --workspace`, 0 failures.
+Two more workspace crates are implemented and tested but not deployed:
+`sta-governance-account` (an N-of-M owner for `smart_account`, 8 tests) and
+`sta-threshold-policy` (the policy an any-one-of-N context rule needs, 7
+tests).
+
+164 tests across the ten workspace crates, `cargo test --workspace`, 0
+failures — CI on `main`.
 
 ## Proof-of-concept contracts
 
@@ -97,8 +104,9 @@ throwaway build — see the [Testing support guide](/operators/testing-guide).
   specified in the architecture but not implemented; treated as a separate,
   larger feature rather than folded in under time pressure.
 - **Multisig admin/owner role** — the owner/admin role that proposes
-  governance changes is still a single key, not itself a multisig. Design
-  notes for distributing it exist but nothing is implemented.
+  governance changes is still a single key on every deployed treasury.
+  `governance_account` implements an N-of-M owner and is tested, but it is
+  not deployed and no treasury points at it.
 - **Third-party security audit** — an internal/independent review pass
   found and fixed real defects across three rounds, but the contracts have
   not been through a professional external audit. Do not represent them as

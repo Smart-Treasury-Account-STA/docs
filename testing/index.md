@@ -2,11 +2,11 @@
 
 ## Prerequisites
 
-| Tool                   | Version                                                                                 |
-| ---------------------- | --------------------------------------------------------------------------------------- |
-| Rust                   | `stable`                                                                                |
-| `wasm32v1-none` target | `rustup target add wasm32v1-none`                                                       |
-| Stellar CLI            | 26.0.0+ (only needed to build WASM or deploy — the live testnet deployment used 26.0.0) |
+| Tool                   | Version                                                                                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rust                   | `1.94.1`, pinned by the workspace's `rust-toolchain.toml` (rustup installs it on first use)                                                         |
+| `wasm32v1-none` target | `rustup target add wasm32v1-none`                                                                                                                   |
+| Stellar CLI            | 26.0.0 — only needed to build WASM or deploy, and exactly this version to reproduce the deployed hashes ([Mainnet deployment](/deployment/mainnet)) |
 
 ## The test command
 
@@ -22,17 +22,21 @@ variable, and no fixture server to start.
 ### Expected output
 
 ```
-running 120 tests
+     Running unittests src/lib.rs (target/debug/deps/sta_account_factory-…)
+test result: ok. 9 passed; 0 failed
 ...
-test result: ok. 120 passed; 0 failed
+     Running unittests src/lib.rs (target/debug/deps/sta_webauthn_verifier-…)
+test result: ok. 9 passed; 0 failed
 ```
 
-Across the seven production contracts — `sta-webauthn-verifier` (9),
-`sta-policy-engine` (12), `sta-intent-registry` (14),
-`sta-recovery-manager` (35), `sta-transfer-adapter` (5),
-`sta-split-adapter` (8), `sta-smart-account` (37) — **120 tests pass and 0
-fail**, verified 2026-08-18. The four earlier PoC crates are excluded from
-the workspace (see [Status](/status)) and are not part of this count.
+Cargo runs each crate's suite in turn. Across the eight production contracts
+— `sta-account-factory` (9), `sta-smart-account` (41), `sta-policy-engine`
+(13), `sta-intent-registry` (20), `sta-recovery-manager` (42),
+`sta-transfer-adapter` (6), `sta-split-adapter` (9), `sta-webauthn-verifier`
+(9) — plus the implemented but undeployed `sta-governance-account` (8) and
+`sta-threshold-policy` (7), **164 tests pass and 0 fail**, verified by CI on
+`main` on 2026-09-10. The four earlier PoC crates are excluded from the
+workspace (see [Status](/status)) and are not part of this count.
 
 ### One crate at a time
 
@@ -41,7 +45,7 @@ cargo test -p sta-policy-engine
 ```
 
 ```
-running 12 tests
+running 13 tests
 test tests::bump_version_rejects_non_increasing_version ... ok
 test tests::calling_before_initialize_rejects_not_initialized ... ok
 test tests::contract_name_reports_expected_symbol ... ok
@@ -50,12 +54,13 @@ test tests::fails_closed_for_unknown_operation_asset_or_recipient ... ok
 test tests::permissionless_extend_ttl_refreshes_named_entries ... ok
 test tests::rejects_stale_policy_version_and_amount_above_limit ... ok
 test tests::set_asset_rule_rejects_enabled_rule_with_non_positive_cap ... ok
+test tests::singleton_config_lives_in_instance_storage_with_one_shared_ttl ... ok
 test tests::validate_policy_rejects_explicitly_disabled_asset ... ok
 test tests::validate_policy_rejects_non_positive_amount ... ok
 test tests::validates_allowed_payment_policy ... ok
 test tests::writes_and_reads_extend_persistent_entry_ttl ... ok
 
-test result: ok. 12 passed; 0 failed
+test result: ok. 13 passed; 0 failed
 ```
 
 ## The full verification gate
@@ -72,7 +77,7 @@ stellar contract build --optimize --out-dir wasm
 
 `-D warnings` is not decoration. It is what caught the `Events::publish`
 deprecation in soroban-sdk 26 and forced a deliberate decision about it —
-every event across all seven contracts is now a typed `#[contractevent]`
+every event across the workspace is now a typed `#[contractevent]`
 struct, not a raw tuple.
 
 ## How the tests are written

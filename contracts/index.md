@@ -7,7 +7,7 @@ wallet that an admin key drains.
 
 ## Modules
 
-Seven contracts are implemented and deployed on Stellar testnet:
+Eight contracts are implemented and deployed on Stellar testnet (ConditionVerifier, the last row, is deferred). On mainnet, AccountFactory is deployed and creates the six per-treasury contracts — every row but WebAuthnVerifier — for each new treasury:
 
 | Module                                       | Responsibility                                                                                                                                                                                                                             | Status                                  |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
@@ -17,10 +17,12 @@ Seven contracts are implemented and deployed on Stellar testnet:
 | **IntentRegistry**                           | Canonical scheduled-payment state: execution windows, cumulative usage, executor-gated exactly-once child execution.                                                                                                                       | Implemented                             |
 | **RecoveryManager**                          | Guardian quorum, timelocked guardian administration, guardian-pulled emergency freeze, finalized-recovery record that SmartAccount pulls from.                                                                                             | Implemented                             |
 | **WebAuthnVerifier**                         | Passkey/secp256r1 signature verification backing `Signer::External`, wired for real cryptography — no dApp write path exercises it yet.                                                                                                    | Implemented                             |
+| **AccountFactory**                           | Deploys and wires a complete treasury — SmartAccount, PolicyEngine, IntentRegistry, RecoveryManager and both adapters — in one transaction, from the WASM hashes it holds. The dApp's "Deploy new treasury" calls it.                      | Implemented                             |
 | **ConditionVerifier**                        | Optional proof-gated execution using signed external attestations.                                                                                                                                                                         | Not yet included — explicitly deferred  |
 
-See [Status](/status) and each module's own page for the live testnet
-addresses, WASM hashes, and full entrypoint/error/event reference.
+See [Status](/status), [Mainnet deployment](/deployment/mainnet) and each
+module's own page for the live addresses, WASM hashes, and full
+entrypoint/error/event reference.
 
 ## Built on OpenZeppelin
 

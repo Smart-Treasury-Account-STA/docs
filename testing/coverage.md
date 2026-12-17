@@ -3,27 +3,28 @@
 Every test-coverage requirement, mapped to the test that covers it. A
 requirement with no test is marked **pending**, not glossed over.
 
-Verified 2026-08-18 against `cargo test --workspace` — 120 passing, 0 failing,
-across all seven production contracts.
+Verified 2026-09-10 against `cargo test --workspace` in CI on `main` — 164
+passing, 0 failing, across the ten workspace crates.
 
-## Policy (`sta-policy-engine`, 12 tests)
+## Policy (`sta-policy-engine`, 13 tests)
 
-| Requirement                                                                  | Test                                                           | State |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------- | ----- |
-| Allowed payment accepted                                                     | `validates_allowed_payment_policy`                             | ✅    |
-| Operation not enabled, unknown asset, unknown recipient rejected in sequence | `fails_closed_for_unknown_operation_asset_or_recipient`        | ✅    |
-| Explicitly disabled asset rejected                                           | `validate_policy_rejects_explicitly_disabled_asset`            | ✅    |
-| Amount cap exceeded, stale version rejected                                  | `rejects_stale_policy_version_and_amount_above_limit`          | ✅    |
-| Non-positive amount rejected                                                 | `validate_policy_rejects_non_positive_amount`                  | ✅    |
-| Operation disabled after being enabled blocks further validation             | `disabling_operation_after_the_fact_blocks_further_validation` | ✅    |
-| Non-monotonic version bump rejected                                          | `bump_version_rejects_non_increasing_version`                  | ✅    |
-| Enabled rule with non-positive cap rejected                                  | `set_asset_rule_rejects_enabled_rule_with_non_positive_cap`    | ✅    |
-| Call before `initialize` rejected                                            | `calling_before_initialize_rejects_not_initialized`            | ✅    |
-| Persistent entry TTL refreshed on write and read                             | `writes_and_reads_extend_persistent_entry_ttl`                 | ✅    |
-| Permissionless `extend_ttl` refreshes named entries                          | `permissionless_extend_ttl_refreshes_named_entries`            | ✅    |
-| `contract_name()` reports the expected symbol                                | `contract_name_reports_expected_symbol`                        | ✅    |
+| Requirement                                                                   | Test                                                             | State |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------- | ----- |
+| Allowed payment accepted                                                      | `validates_allowed_payment_policy`                               | ✅    |
+| Operation not enabled, unknown asset, unknown recipient rejected in sequence  | `fails_closed_for_unknown_operation_asset_or_recipient`          | ✅    |
+| Explicitly disabled asset rejected                                            | `validate_policy_rejects_explicitly_disabled_asset`              | ✅    |
+| Amount cap exceeded, stale version rejected                                   | `rejects_stale_policy_version_and_amount_above_limit`            | ✅    |
+| Non-positive amount rejected                                                  | `validate_policy_rejects_non_positive_amount`                    | ✅    |
+| Operation disabled after being enabled blocks further validation              | `disabling_operation_after_the_fact_blocks_further_validation`   | ✅    |
+| Non-monotonic version bump rejected                                           | `bump_version_rejects_non_increasing_version`                    | ✅    |
+| Enabled rule with non-positive cap rejected                                   | `set_asset_rule_rejects_enabled_rule_with_non_positive_cap`      | ✅    |
+| Call before `initialize` rejected                                             | `calling_before_initialize_rejects_not_initialized`              | ✅    |
+| Persistent entry TTL refreshed on write and read                              | `writes_and_reads_extend_persistent_entry_ttl`                   | ✅    |
+| Permissionless `extend_ttl` refreshes named entries                           | `permissionless_extend_ttl_refreshes_named_entries`              | ✅    |
+| `contract_name()` reports the expected symbol                                 | `contract_name_reports_expected_symbol`                          | ✅    |
+| `Initialized`/`Admin`/`Version` live in instance storage under one shared TTL | `singleton_config_lives_in_instance_storage_with_one_shared_ttl` | ✅    |
 
-## SmartAccount (`sta-smart-account`, 37 tests)
+## SmartAccount (`sta-smart-account`, 41 tests)
 
 ### Payment execution
 
@@ -47,21 +48,23 @@ across all seven production contracts.
 
 ### Pause, freeze, and guardian pull
 
-| Requirement                                                 | Test                                                                                                 | State |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----- |
-| Paused treasury rejects payment                             | `paused_treasury_rejects_payment`                                                                    | ✅    |
-| Frozen treasury rejects payment, no direct `unfreeze()`     | `frozen_treasury_rejects_payment_and_has_no_direct_unfreeze`                                         | ✅    |
-| `pause`/`unpause` reject a caller that isn't the owner      | `pause_rejects_caller_that_does_not_match_owner`, `unpause_rejects_caller_that_does_not_match_owner` | ✅    |
-| A guardian can independently freeze the treasury            | `guardian_can_independently_freeze_the_treasury`                                                     | ✅    |
-| Guardian freeze applied with no request pending is rejected | `apply_guardian_freeze_without_a_request_is_rejected`                                                | ✅    |
-| Freezing blocks scheduled execution too                     | `frozen_treasury_blocks_scheduled_execution`                                                         | ✅    |
+| Requirement                                                                   | Test                                                                                                 | State |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----- |
+| Paused treasury rejects payment                                               | `paused_treasury_rejects_payment`                                                                    | ✅    |
+| Frozen treasury rejects payment, no direct `unfreeze()`                       | `frozen_treasury_rejects_payment_and_has_no_direct_unfreeze`                                         | ✅    |
+| `pause`/`unpause` reject a caller that isn't the owner                        | `pause_rejects_caller_that_does_not_match_owner`, `unpause_rejects_caller_that_does_not_match_owner` | ✅    |
+| A guardian can independently freeze the treasury                              | `guardian_can_independently_freeze_the_treasury`                                                     | ✅    |
+| Guardian freeze applied with no request pending is rejected                   | `apply_guardian_freeze_without_a_request_is_rejected`                                                | ✅    |
+| Freezing blocks scheduled execution too                                       | `frozen_treasury_blocks_scheduled_execution`                                                         | ✅    |
+| A consumed guardian freeze request cannot be applied again                    | `apply_guardian_freeze_cannot_replay_an_already_consumed_request`                                    | ✅    |
+| Reading the freeze epoch has no side effect a bystander could use to grief it | `a_bystander_reading_the_freeze_epoch_cannot_grief_it`                                               | ✅    |
 
 ### Recovery
 
-| Requirement                                            | Test                                                          | State |
-| ------------------------------------------------------ | ------------------------------------------------------------- | ----- |
-| Recovery replaces owner and lifts freeze, exactly once | `apply_recovery_replaces_owner_and_lifts_freeze_exactly_once` | ✅    |
-| Recovery rejected before the request is finalized      | `apply_recovery_before_finalization_is_rejected`              | ✅    |
+| Requirement                                                        | Test                                                                           | State |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------ | ----- |
+| Recovery replaces owner and signers and lifts freeze, exactly once | `apply_recovery_replaces_owner_lifts_freeze_and_replaces_signers_exactly_once` | ✅    |
+| Recovery rejected before the request is finalized                  | `apply_recovery_before_finalization_is_rejected`                               | ✅    |
 
 ### Scheduled payments
 
@@ -73,6 +76,7 @@ across all seven production contracts.
 | A cancelled schedule cannot execute end to end                          | `cancelled_scheduled_payment_cannot_execute_end_to_end`                             | ✅    |
 | The adapter pinned at approval survives a later reconfiguration         | `scheduled_payment_uses_the_adapter_pinned_at_approval_not_a_later_reconfiguration` | ✅    |
 | Creating a schedule before any adapter is configured fails fast         | `creating_a_scheduled_payment_before_an_adapter_is_configured_is_rejected`          | ✅    |
+| Execution without the configured executor's authorization fails         | `execute_scheduled_payment_without_executor_authorization_fails`                    | ✅    |
 
 ### Adapter timelock
 
@@ -86,15 +90,21 @@ across all seven production contracts.
 
 ### Initialization, ownership, and OZ composition
 
-| Requirement                                                     | Test                                                                | State |
-| --------------------------------------------------------------- | ------------------------------------------------------------------- | ----- |
-| Initializes and reports correct status                          | `initializes_and_reports_status`                                    | ✅    |
-| `contract_name()` reports the expected symbol                   | `contract_name_reports_expected_symbol`                             | ✅    |
-| `extend_instance_ttl` is permissionless and refreshes TTL       | `extend_instance_ttl_is_permissionless_and_refreshes_ttl`           | ✅    |
-| `get_owner` reflects the configured owner                       | `get_owner_reflects_the_configured_owner`                           | ✅    |
-| Ownership transfers through the two-step flow                   | `ownership_transfers_through_the_two_step_flow`                     | ✅    |
-| A context rule and signer persist through the composed registry | `add_context_rule_and_signer_persist_through_the_composed_registry` | ✅    |
-| `ExecutionEntryPoint::execute` dispatches to a target contract  | `execution_entry_point_dispatches_to_a_target_contract`             | ✅    |
+| Requirement                                                                | Test                                                                   | State |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----- |
+| Initializes and reports correct status                                     | `initializes_and_reports_status`                                       | ✅    |
+| `contract_name()` reports the expected symbol                              | `contract_name_reports_expected_symbol`                                | ✅    |
+| `extend_instance_ttl` is permissionless and refreshes TTL                  | `extend_instance_ttl_is_permissionless_and_refreshes_ttl`              | ✅    |
+| `get_owner` reflects the configured owner                                  | `get_owner_reflects_the_configured_owner`                              | ✅    |
+| Ownership transfers through the two-step flow                              | `ownership_transfers_through_the_two_step_flow`                        | ✅    |
+| A context rule and signer persist through the composed registry            | `add_context_rule_and_signer_persist_through_the_composed_registry`    | ✅    |
+| `initialize` bootstraps `intent_registry` with no separate authorization   | `initialize_bootstraps_intent_registry_with_no_separate_authorization` | ✅    |
+| Initial adapters are usable on the initialization ledger, with no timelock | `initial_adapters_are_usable_immediately_with_no_timelock`             | ✅    |
+
+OpenZeppelin's `ExecutionEntryPoint` (a generic `execute` to any contract) is
+deliberately not composed, so no test exercises it: its absence is a
+compile-time fact — the generated client has no `execute` method — and the
+deployed contract exports none.
 
 ## Signers and thresholds: what's intentionally not re-tested
 
@@ -114,33 +124,39 @@ changes. See [SmartAccount](/contracts/smart-account) and
 [Security](/security/) for the full detail — this is an operational risk to
 manage, not something a test could assert away.
 
-## IntentRegistry (`sta-intent-registry`, 14 tests), RecoveryManager (`sta-recovery-manager`, 35 tests), WebAuthnVerifier (`sta-webauthn-verifier`, 9 tests), TransferAdapter (`sta-transfer-adapter`, 5 tests), SplitAdapter (`sta-split-adapter`, 8 tests)
+## IntentRegistry (`sta-intent-registry`, 20 tests), RecoveryManager (`sta-recovery-manager`, 42 tests), WebAuthnVerifier (`sta-webauthn-verifier`, 9 tests), TransferAdapter (`sta-transfer-adapter`, 6 tests), SplitAdapter (`sta-split-adapter`, 9 tests), AccountFactory (`sta-account-factory`, 9 tests)
 
 Covered by their own per-crate test suites — window/cancellation/cumulative-
 usage enforcement, guardian quorum and timelocks, real secp256r1/Ed25519
-signature verification, and narrow preauthorized transfer execution
-respectively. Run `cargo test -p <crate-name>` for any of them individually;
+signature verification, narrow preauthorized transfer execution, and
+one-transaction treasury deployment and wiring respectively. Run `cargo test -p <crate-name>` for any of them individually;
 see [Replay protection](/security/replay-protection) for the IntentRegistry
 tests specifically relevant to that guarantee.
+
+Two crates are implemented and tested but not deployed:
+`sta-governance-account` (8 tests) and `sta-threshold-policy` (7 tests).
 
 ## Summary
 
 | Area                                                | Tests                                    |
 | --------------------------------------------------- | ---------------------------------------- |
-| Policy (`sta-policy-engine`)                        | 12                                       |
+| Policy (`sta-policy-engine`)                        | 13                                       |
 | Payment execution (`sta-smart-account`)             | 7                                        |
 | Replay protection (`sta-smart-account`)             | 3                                        |
-| Pause, freeze, guardian pull (`sta-smart-account`)  | 6 (7 test functions, one row covers two) |
+| Pause, freeze, guardian pull (`sta-smart-account`)  | 8 (9 test functions, one row covers two) |
 | Recovery (`sta-smart-account`)                      | 2                                        |
-| Scheduled payments (`sta-smart-account`)            | 6                                        |
+| Scheduled payments (`sta-smart-account`)            | 7                                        |
 | Adapter timelock (`sta-smart-account`)              | 5                                        |
-| Init/ownership/OZ composition (`sta-smart-account`) | 7                                        |
-| `sta-intent-registry`                               | 14                                       |
-| `sta-recovery-manager`                              | 35                                       |
+| Init/ownership/OZ composition (`sta-smart-account`) | 8                                        |
+| `sta-intent-registry`                               | 20                                       |
+| `sta-recovery-manager`                              | 42                                       |
 | `sta-webauthn-verifier`                             | 9                                        |
-| `sta-transfer-adapter`                              | 5                                        |
-| `sta-split-adapter`                                 | 8                                        |
-| **Total**                                           | **120**                                  |
+| `sta-transfer-adapter`                              | 6                                        |
+| `sta-split-adapter`                                 | 9                                        |
+| `sta-account-factory`                               | 9                                        |
+| `sta-governance-account` (not deployed)             | 8                                        |
+| `sta-threshold-policy` (not deployed)               | 7                                        |
+| **Total**                                           | **164**                                  |
 
 No pending rows remain against this list — everything above has a named,
 passing test. The scheduled-payment relayer itself (in the separate `dApp`
