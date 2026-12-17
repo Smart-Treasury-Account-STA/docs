@@ -18,7 +18,11 @@ export default defineConfig({
   base: BASE,
   cleanUrls: true,
   lastUpdated: true,
-  srcExclude: ["README.md"],
+  // The repository root is the source directory, so every root Markdown file
+  // becomes a page unless it is listed here. AGENTS.md and CLAUDE.md are agent
+  // context written by rness sync, not documentation: their relative links
+  // point outside this repository and fail the dead-link check.
+  srcExclude: ["README.md", "AGENTS.md", "CLAUDE.md"],
 
   sitemap: {
     hostname: `${SITE_URL}${BASE}`,
