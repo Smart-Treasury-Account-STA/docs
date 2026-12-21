@@ -94,6 +94,34 @@ throwaway build — see the [Testing support guide](/operators/testing-guide).
 | TypeScript SDK (`sta-sdk`) | Published on npm: `0.2.1` (2026-09-11). `0.1.x` targets testnet only; `0.2.0` added the mainnet configuration and examples; `0.2.1` makes `prepare*` work against the deployed contracts (a two-node authorization tree for fund-moving calls, a market inclusion fee instead of `BASE_FEE`, which mainnet refuses) and adds `submitTransaction` for wallet-signed envelopes. See [TypeScript SDK](/sdk/).                                                                                                                                                                                                                                                                                                                                            |
 | dApp ↔ SDK                 | The dApp builds on `sta-sdk` `0.2.1`: the four payment flows call its `prepare*` helpers, the relayer `prepareRelayerExecution`, account deployment `buildClassicAuthEntry`, and every state read its `state` module. What the dApp keeps of its own: the wallet signing callback, its receipt handling, context-rule selection, SAC balance and instance-storage reads, and the scheduled-intent event scan.                                                                                                                                                                                                                                                                                                                                         |
 
+## The new dApp interface (testnet) {#dapp-testnet}
+
+Last verified: 2026-12-21, against the dApp's `testnet` branch.
+
+[How STA works](/) describes the new dApp interface, which is being built on
+the dApp's `testnet` branch. It is not live on mainnet: the production dApp
+still runs the console described in the [Operator guide](/operators/). Each
+feature of the guide that the `testnet` branch does not have yet is marked
+there as **In progress**, and listed here.
+
+| Feature in the guide                                    | On dApp `testnet`                                                                                                            |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Create a treasury: name, guardians, payment limits      | **Built**                                                                                                                    |
+| Roles shown on a treasury: Owner, Signer, Guardian      | **Built**                                                                                                                    |
+| Members: signers, beneficiaries, guardians              | **Built**                                                                                                                    |
+| Payment limits, pause, resume, freeze by the owner      | **Built**, on Security                                                                                                       |
+| Deposit to the treasury address                         | **Built**                                                                                                                    |
+| Single and multi-recipient payments                     | **Built**, with the console's forms on the Payments page: an amount for each recipient                                       |
+| New payment screens: same amount each or a total split  | **In progress**                                                                                                              |
+| Scheduled payment on a date, weekly or monthly payments | **In progress**. Today a payment is scheduled by ledger window, and a signer queues it for the relayer with a signed message |
+| Upcoming payments on the Overview, cancelling from it   | **In progress**. Today a scheduled payment is cancelled from the Payments page                                               |
+| Revoke all automations                                  | **In progress**. It will cancel each live scheduled payment, one wallet approval each                                        |
+| Internal reference on a payment                         | **In progress**. Visible to the treasury creator only                                                                        |
+| Deposit from the connected wallet                       | **In progress**                                                                                                              |
+| Recovery screens and a guardian's freeze                | **In progress**. Operated with the Stellar CLI until then                                                                    |
+| Several signatures on one action                        | **Not built**. A treasury with two signers cannot approve its payments from the dApp; see Any-one-of-N signer rules, below   |
+| Renaming a treasury                                     | **Not built**                                                                                                                |
+
 ## What's deliberately not built
 
 - **`ConditionVerifier`** (optional proof-gated execution using signed

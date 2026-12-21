@@ -1,6 +1,7 @@
 # Smart Treasury Account — Documentation
 
-Public technical documentation for the Smart Treasury Account Soroban
+Public documentation for the Smart Treasury Account: a one-page user guide
+("How STA works", the site's home) and the technical reference for the Soroban
 contracts: architecture, entrypoints, security model, test suite, and
 deployment.
 
@@ -57,14 +58,27 @@ Content lives at the repository root, so `outputDirectory` in `vercel.json`
 resolves to `.vitepress/dist`.
 
 ```text
-index.md                 Home
+index.md                 Home: the user guide, "How STA works"
+reference/index.md       Technical reference home
 status.md                What is implemented today
 contracts/               Architecture and per-contract reference
 security/                Guarantees, policy-version pinning, replay protection
 testing/                 Test command and the coverage matrix
 deployment/              Reproducible builds and testnet deployment
+operators/               Operator guide, testing support, release checklist
+sdk/                     TypeScript SDK
+public/                  Static files served as is (the STA mark)
 .vitepress/config.ts     Site config, nav, sidebar
+.vitepress/theme/        Custom theme: the marketing site's look, the guide layout
 ```
+
+The theme extends VitePress's default theme with the marketing site's palette
+(light and dark), IBM Plex Sans (self-hosted in `.vitepress/theme/assets/`), its
+header links and "Open the app" button. The guide uses its own layout
+(`layout: guide`, `GuideLayout.vue`): a title band, an "On this page" list, the
+content, then the call to action and footer of the landing. Links that leave
+`/docs/` (`/`, `/#rules`, `/app`) are plain anchors with `target="_self"`, so the
+VitePress router does not handle them and the base is not prepended.
 
 `README.md` is listed in `srcExclude` so it is not published as a page.
 

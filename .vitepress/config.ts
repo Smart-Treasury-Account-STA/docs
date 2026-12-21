@@ -13,7 +13,7 @@ const BASE = "/docs/";
 export default defineConfig({
   title: "Smart Treasury Account",
   description:
-    "Technical documentation for the Smart Treasury Account: Soroban contracts, security model, test suite, testnet and mainnet deployment, operator guide, and TypeScript SDK.",
+    "How the Smart Treasury Account works, and its technical reference: Soroban contracts, security model, test suite, testnet and mainnet deployment, operator guide, and TypeScript SDK.",
   lang: "en-US",
   base: BASE,
   cleanUrls: true,
@@ -24,12 +24,38 @@ export default defineConfig({
   // point outside this repository and fail the dead-link check.
   srcExclude: ["README.md", "AGENTS.md", "CLAUDE.md"],
 
+  // Puts each page's h2 headings in its page data: the user guide's layout
+  // renders its "On this page" list from them, in the server-rendered HTML.
+  markdown: {
+    headers: { level: [2] },
+  },
+
   sitemap: {
     hostname: `${SITE_URL}${BASE}`,
   },
 
+  // Preloads the self-hosted IBM Plex Sans (.vitepress/theme/style.css), so
+  // text does not first render in the fallback font.
+  transformHead({ assets }) {
+    const font = assets.find((file) => /ibm-plex-sans-latin\.[\w-]+\.woff2$/.test(file));
+    return font
+      ? [
+          [
+            "link",
+            {
+              rel: "preload",
+              href: font,
+              as: "font",
+              type: "font/woff2",
+              crossorigin: "",
+            },
+          ],
+        ]
+      : [];
+  },
+
   head: [
-    ["meta", { name: "theme-color", content: "#2563eb" }],
+    ["meta", { name: "theme-color", content: "#2551e0" }],
     ["meta", { property: "og:type", content: "website" }],
     ["meta", { property: "og:title", content: "Smart Treasury Account" }],
     [
@@ -43,20 +69,37 @@ export default defineConfig({
   ],
 
   themeConfig: {
+    // The marketing site's header (smarttreasury.io): its mark and name, and
+    // its links. The logo and the first five links leave the docs for the
+    // landing, which owns the apex of this origin (ADR 0004): `target: _self`
+    // makes the VitePress router let those clicks through as page loads.
+    logo: { src: "/sta-logo.svg", width: 34, height: 32, alt: "" },
+    siteTitle: "STA",
+    logoLink: { link: "/", target: "_self" },
+
     nav: [
-      { text: "Contracts", link: "/contracts/", activeMatch: "/contracts/" },
-      { text: "Security", link: "/security/", activeMatch: "/security/" },
-      { text: "Testing", link: "/testing/", activeMatch: "/testing/" },
-      { text: "Deployment", link: "/deployment/mainnet", activeMatch: "/deployment/" },
-      { text: "Operators", link: "/operators/", activeMatch: "/operators/" },
-      { text: "SDK", link: "/sdk/", activeMatch: "/sdk/" },
+      { component: "SiteLink", props: { text: "Product", href: "/#product" } },
+      { component: "SiteLink", props: { text: "Rules", href: "/#rules" } },
+      { component: "SiteLink", props: { text: "Payments", href: "/#schedule" } },
+      { component: "SiteLink", props: { text: "Guardians", href: "/#guardians" } },
+      { component: "SiteLink", props: { text: "Security", href: "/#security" } },
+      // The user guide, this site's home.
+      { text: "Docs", link: "/" },
+      // The technical pages: every section of the sidebar.
+      {
+        text: "Reference",
+        link: "/reference/",
+        activeMatch:
+          "^/(reference|status|contracts|security|testing|deployment|operators|sdk)(/|$)",
+      },
     ],
 
     sidebar: [
       {
         text: "Introduction",
         items: [
-          { text: "Overview", link: "/" },
+          { text: "How STA works", link: "/" },
+          { text: "Overview", link: "/reference/" },
           { text: "Status", link: "/status" },
         ],
       },
