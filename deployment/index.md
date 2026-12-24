@@ -90,10 +90,10 @@ permissionless `extend_ttl`/`extend_instance_ttl` entrypoint for exactly
 that, callable by anyone, since extending TTL creates no authority.
 
 The WASM code entries and the `account_factory` instance expire as well,
-and nothing extends them on an idle deployment. On mainnet they run out
-around 2027-01-07 unless someone extends them: see
-[Mainnet deployment](/deployment/mainnet#storage-ttls) for the dates read
-on 2026-12-24, the consequence, and the operator script.
+and nothing extends them on an idle deployment. On mainnet they were
+extended on 2026-12-24 to about 2027-03-24 and need extending again before
+then: see [Mainnet deployment](/deployment/mainnet#storage-ttls) for the
+dates, the consequence, and the operator script.
 
 ::: warning Testnet resets
 Stellar testnet state may be reset by network operators. A testnet

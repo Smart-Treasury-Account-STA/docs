@@ -84,14 +84,15 @@ guardian freeze/recovery and adapter reconfiguration. On testnet the adapter
 change was proven under the real delay, and freeze/recovery on a reduced-delay
 throwaway build — see the [Testing support guide](/operators/testing-guide).
 
-::: danger Mainnet storage runs out around 2027-01-07
-Read on 2026-12-24: every contract instance of the three mainnet treasuries,
-the `account_factory` instance and every WASM code entry have 14.4 to 16.1
-days of time to live left. Nothing extends them automatically and no
-extension had been sent on that date. Once they lapse, the entries are
-archived, and every call that touches them (a payment, a scheduled run, a
-deploy through the factory) needs them restored first, which the dApp does
-not handle. See [Storage TTLs](/deployment/mainnet#storage-ttls).
+::: warning Mainnet storage extended to about 2027-03-24
+On 2026-12-24 every contract instance of the three mainnet treasuries, the
+`account_factory` instance and every WASM code entry were extended to 90
+days (transactions [`174db01d…`](https://stellar.expert/explorer/public/tx/174db01d5f9f106254111ea46d644dd907807f4d1672bfc34014649c04b07b82) and [`98efaf79…`](https://stellar.expert/explorer/public/tx/98efaf7907130866ca42c4e0a25b8338e6e2ef208176698255ef238a6534bdca)). They had
+14.4 to 16.1 days left before that. Nothing extends them automatically: the
+operator script has to run again before about 2027-03-24. Once an entry
+lapses it is archived, and every call that touches it (a payment, a
+scheduled run, a deploy through the factory) needs it restored first, which
+the dApp does not handle. See [Storage TTLs](/deployment/mainnet#storage-ttls).
 :::
 
 ## Production dApp, relayer, and SDK

@@ -176,13 +176,18 @@ of live scheduled payments that are within seven days of expiry, five per
 pass, paid by the relayer's executor. Nothing extends an idle treasury's
 instances, the WASM code or the factory.
 
-::: danger Expiry around 2027-01-07
+::: warning Extended to about 2027-03-24
 Read on 2026-12-24 at ledger 66,156,482, with the dry run of the script
-below: two WASM code entries have 14.4 days left; the other code entries,
-the factory's code and instance, and the six instances of `CDTE6DBM…` have
-14.5 days; `CB27DZEF…` and `CAAIQLZP…` have 16.0 and 16.1 days. These are
-the TTLs set at deployment: no traffic has extended them. No extension had
-been sent on that date.
+below: two WASM code entries had 14.4 days left; the other code entries,
+the factory's code and instance, and the six instances of `CDTE6DBM…` had
+14.5 days; `CB27DZEF…` and `CAAIQLZP…` had 16.0 and 16.1 days. These were
+the TTLs set at deployment: no traffic had extended them.
+
+The same day, the script extended all 34 entries to 90 days, in two
+transactions at ledgers 66,157,483 and 66,157,484
+([`174db01d…`](https://stellar.expert/explorer/public/tx/174db01d5f9f106254111ea46d644dd907807f4d1672bfc34014649c04b07b82), [`98efaf79…`](https://stellar.expert/explorer/public/tx/98efaf7907130866ca42c4e0a25b8338e6e2ef208176698255ef238a6534bdca)). Read again at ledger
+66,157,512, every entry had 90.0 days left. The next extension is due
+before about 2027-03-24; nothing sends it automatically.
 
 When an entry lapses it is archived. Every call that touches it (a
 payment, a scheduled run, a guardian action, a deploy through the factory)
@@ -205,7 +210,9 @@ funded key in `TTL_EXTENDER_SECRET`, read from the terminal rather than
 typed on the command line. Rent is paid per byte and per ledger, so the code
 entries dominate the cost: on 2026-12-24, extending the three treasuries
 and the factory to 180 days simulated at about 168 XLM in resource fees, in
-two transactions. A shorter `EXTEND_TO_DAYS` costs proportionally less.
+two transactions. A shorter `EXTEND_TO_DAYS` costs proportionally less: the
+90-day extension sent on 2026-12-24 simulated at about 76.6 XLM and was
+charged 66.6 XLM.
 
 ```sh
 NETWORK=mainnet \

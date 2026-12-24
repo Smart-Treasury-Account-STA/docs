@@ -349,10 +349,10 @@ default, it sends only with `SUBMIT=1` and a funded key. It extends live
 entries; it does not restore archived ones, and the dApp has no restore
 handling either.
 
-::: danger Mainnet expiry around 2027-01-07
+::: warning Next mainnet extension due before about 2027-03-24
 On 2026-12-24 the mainnet code entries, the factory and the three
-treasuries' instances had 14.4 to 16.1 days left, and no extension had been
-sent. Once archived, every call that touches them needs them restored
-first. Dates, cost and the command are in
-[Mainnet deployment](/deployment/mainnet#storage-ttls).
+treasuries' instances were extended to 90 days. Nothing extends them again
+automatically: run the script before about 2027-03-24. Once archived, every
+call that touches them needs them restored first. Dates, cost and the
+command are in [Mainnet deployment](/deployment/mainnet#storage-ttls).
 :::
