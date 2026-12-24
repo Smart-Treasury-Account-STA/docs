@@ -55,6 +55,18 @@ export default defineConfig({
   },
 
   head: [
+    // The theme is shared with the marketing site and the dApp, served on
+    // this origin under / and /app: their next-themes keeps it in
+    // localStorage `theme`, "light" or "dark", light when unset, the system
+    // setting ignored. VitePress keeps its own key and would follow the
+    // system. Copy the shared choice into VitePress's key before its own
+    // pre-paint script reads it (VitePress emits it after these entries);
+    // theme/index.ts writes a change back.
+    [
+      "script",
+      { id: "sta-theme" },
+      `;(() => { try { localStorage.setItem("vitepress-theme-appearance", localStorage.getItem("theme") === "dark" ? "dark" : "light") } catch {} })()`,
+    ],
     ["meta", { name: "theme-color", content: "#2551e0" }],
     ["meta", { property: "og:type", content: "website" }],
     ["meta", { property: "og:title", content: "Smart Treasury Account" }],
