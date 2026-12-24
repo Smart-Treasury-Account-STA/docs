@@ -118,9 +118,11 @@ transaction: `smart_account`, `policy_engine`, `intent_registry`,
 | Policy version       | `1` after the first configuration | What every approval pins                                            |
 
 `policy_engine`'s admin is the deploying wallet, not `smart_account`: policy
-writes are plain wallet signatures. The dApp does all of this from the "Deploy
-new treasury" button (six authorization prompts, one transaction) and the
-"Policy rules" section — see the [Operator guide](/operators/).
+writes are plain wallet signatures. Since 2026-12-24 the dApp does this from
+its creation wizard: the deploy is one transaction, followed by one approval
+per guardian and, if limits are set, a few more for the payment rules and
+limits.
+See [How STA works](/#get-started).
 
 **Cost.** Uploading contract code to mainnet is expensive today (Soroban
 state rent, [CAP-0066](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0066.md)):
@@ -160,12 +162,60 @@ mainnet contracts run the unmodified source at the recorded hashes.
 
 Soroban entries expire. `smart_account` and `policy_engine` extend their
 persistent entries on every read and write that touches them (≈29-day
-threshold, ≈30-day extension), so an active treasury maintains itself.
-Entries that are never touched still need an explicit bump: `smart_account`
-and `intent_registry` expose permissionless `extend_instance_ttl` /
-`extend_intent_ttl` entrypoints, callable by anyone, because extending TTL
-creates no authority. A treasury that goes quiet for weeks should schedule
-one such call before the threshold — see the [Operator guide](/operators/).
+threshold, ≈30-day extension), and `smart_account` and `intent_registry`
+expose permissionless `extend_instance_ttl` / `extend_intent_ttl`
+entrypoints, callable by anyone, because extending TTL creates no
+authority.
+
+That does not keep this deployment alive on its own. The contracts extend
+an entry (an instance together with its WASM code) only when a call touches
+it and fewer than ≈29 days remain, and then only to ≈30 days. The
+`account_factory` instance and its code expire too. What runs automatically
+on top of that is narrow: the dApp's hourly payment indexer extends the TTL
+of live scheduled payments that are within seven days of expiry, five per
+pass, paid by the relayer's executor. Nothing extends an idle treasury's
+instances, the WASM code or the factory.
+
+::: danger Expiry around 2027-01-07
+Read on 2026-12-24 at ledger 66,156,482, with the dry run of the script
+below: two WASM code entries have 14.4 days left; the other code entries,
+the factory's code and instance, and the six instances of `CDTE6DBM…` have
+14.5 days; `CB27DZEF…` and `CAAIQLZP…` have 16.0 and 16.1 days. These are
+the TTLs set at deployment: no traffic has extended them. No extension had
+been sent on that date.
+
+When an entry lapses it is archived. Every call that touches it (a
+payment, a scheduled run, a guardian action, a deploy through the factory)
+then needs it restored first, and the dApp has no restore handling. A WASM
+code entry is shared by every treasury the factory deployed, so once it
+lapses it stops all of them, not only the idle one. Whether a write restores archived entries by itself
+(Protocol 23) has not been verified on this deployment.
+:::
+
+**Extending them.** The dApp repository has an operator script,
+[`scripts/extend-ttl.mjs`](https://github.com/Smart-Treasury-Account-STA/dApp/blob/main/scripts/extend-ttl.mjs).
+It covers, for each treasury given, the six contract instances, their WASM
+code entries and the persistent entries the dApp's reads touch, plus the
+factory's instance and code. It does not cover scheduled payments, pending
+recovery requests or policy rules, which extend themselves when used, and
+it extends live entries only: it does not restore an archived one. It is a
+dry run by default: it prints every entry with its remaining lifetime and
+simulates the extension. It sends nothing unless `SUBMIT=1` is set with a
+funded key in `TTL_EXTENDER_SECRET`, read from the terminal rather than
+typed on the command line. Rent is paid per byte and per ledger, so the code
+entries dominate the cost: on 2026-12-24, extending the three treasuries
+and the factory to 180 days simulated at about 168 XLM in resource fees, in
+two transactions. A shorter `EXTEND_TO_DAYS` costs proportionally less.
+
+```sh
+NETWORK=mainnet \
+TREASURIES=CDTE6DBMGFPTLBLPS7O32FMZGEKUM6KAW7GPACSI6RPY73DDFJIBVL7W,CB27DZEFUL4RUZGEXB3SBMVN4W5LXYSGDAPI6VSIS5OT7UC2XDULRYLZ,CAAIQLZPQRJEOSNHEJ5LUINDNSFX3JGSNIMGEELTW52IQX2BDV5OXSC3 \
+node scripts/extend-ttl.mjs
+```
+
+There is no recurring job yet for instances, code or the factory: each
+extension is a manual run, and the next one has to happen before the
+previous one runs out.
 
 ## Production dApp and relayer
 
@@ -178,8 +228,9 @@ cannot execute the same child sequence twice. The relayer role's authority is
 bounded by the contracts — see [what the relayer cannot do](/security/).
 
 ::: tip Scheduled trigger
-A QStash schedule calls the relayer's run endpoint on a cron in production,
-with a signature the endpoint verifies; QStash retries a failed run and
-reports it to its failure callback. `pnpm relayer:run` is the manual
-fallback. See [Status](/status).
+A QStash schedule calls the relayer's run endpoint in production, with a
+signature the endpoint verifies; QStash retries a failed run and reports it
+to its failure callback. `pnpm relayer:run` is the manual fallback. Every production run in the 72 hours of logs read on 2026-12-01 failed,
+and production ran the same code until the fix shipped on 2026-12-24. When
+the failures began is not recorded, and the cause is inferred. See [Status](/status).
 :::

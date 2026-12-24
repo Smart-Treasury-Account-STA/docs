@@ -12,6 +12,17 @@ your wallet signs, and every rule is enforced by the contracts, not by the
 interface. Where the interface does not yet cover a contract feature, this page
 says so.
 
+::: warning This page describes the previous console
+Since 2026-12-24 the production dApp runs a new interface, described in
+[How STA works](/). The walkthrough below was written for, and checked
+against, the console it replaced (in production from 2026-09-11 to
+2026-12-24): its section, button and tile names no longer exist in the app.
+What it says about the contracts still holds: the roles a deploy assigns,
+the policy validation order and its error codes, nonce and version pinning,
+what the relayer can and cannot do, and the timelocks. A walkthrough of the
+new interface is not written yet. See [Status](/status) for what is live.
+:::
+
 ::: warning Not independently audited
 The STA contracts have not had a third-party security audit. The OpenZeppelin
 Stellar libraries they build on have. Treat a mainnet treasury as beta software
@@ -27,8 +38,10 @@ and keep balances proportionate. See [Security guarantees](/security/).
 | XLM in the wallet      | For transaction fees and, when you deploy, for the new contracts' instance rent. A few XLM is enough for everything on this page.                                                                            |
 | XLM or USDC to pay out | The treasury itself needs a balance in the asset it pays. Funding is a plain Stellar Asset Contract transfer to the treasury's contract address (see below).                                                 |
 
-Amounts everywhere in the dApp are raw token units with seven decimals:
-`10000000` is 1 XLM or 1 USDC.
+The current interface takes and shows amounts in tokens (`1.5` is 1.5 XLM).
+The contracts, the CLI and the SDK work in base units with seven decimals:
+`10000000` is 1 XLM or 1 USDC. The previous console used base units in its
+forms.
 
 ## Deploy a treasury
 
@@ -257,8 +270,10 @@ execute the same child sequence twice. See
 
 1. Connect the wallet that signs for the treasury. The first **Queue relayer**
    or **Execute** asks that wallet to sign a short message — no transaction,
-   no fee. The signature opens an eight-hour session cookie bound to that
-   address; switching wallets asks the new one to sign. No operator token is
+   no fee. The signature opens a session cookie bound to that address,
+   valid for seven days and revoked everywhere when the wallet signs out
+   (it lasted eight hours until 2026-12-24); switching wallets asks the new
+   one to sign. No operator token is
    involved: before accepting the request the server checks on chain that
    the address is a signer of this treasury.
 2. Each queued job is a card with the intent id, `child_sequence`, its status,
@@ -279,8 +294,10 @@ Queued jobs run on their own once their window opens: a QStash schedule
 calls the relayer's run endpoint on a cron, with a signature the endpoint
 verifies, and retries a failed run before reporting it to its failure
 callback. `pnpm relayer:run` from the dApp repository (operator token) is
-the manual fallback. Check the job cards after a window opens; a job still
-`scheduled` well past it means the schedule did not run.
+the manual fallback. Every production run in the 72 hours of logs read
+on 2026-12-01 failed, and production ran the same code until the fix shipped
+on 2026-12-24; the cause is inferred (see [Status](/status)). Runs answer
+again since then.
 :::
 
 ## Pause, freeze and recovery
@@ -302,21 +319,40 @@ the manual fallback. Check the job cards after a window opens; a job still
   whether that delay has passed. A fresh treasury has zero guardians, so
   recovery is unusable until at least one has been added and activated.
 
-::: warning Freeze and recovery have no dApp screen yet
-The console can register guardians and read the freeze state, nothing more.
+::: warning Freeze and recovery screens: since 2026-12-24
+The previous console could only register guardians and read the freeze
+state. Since 2026-12-24, Security in the dApp covers `pause` / `unpause`,
 `freeze`, `request_guardian_freeze` / `apply_guardian_freeze`, and the
-recovery request, approval and finalization calls are operated with the
-[SDK](/sdk/) or the Stellar CLI against `recovery_manager` and
-`smart_account`. The 17 280-ledger delays are real on mainnet, so plan a
-recovery as a multi-day procedure. The model is described in
+recovery request, approval, finalization, application and cancellation
+(see [How STA works](/#guardians)). It acts only on recoveries it shaped
+itself, and it warns before a freeze without refusing one on a treasury
+with no active guardian. The 17 280-ledger delays are real on mainnet, so
+plan a recovery as a multi-day procedure; these flows have not been
+exercised on mainnet yet. The model is described in
 [Recovery is pulled, never pushed](/contracts/smart-account#recovery-is-pulled-never-pushed).
 :::
 
 ## TTL maintenance
 
-Soroban state expires. Entries the treasury touches are extended automatically
-on every read and write, but a treasury that sits idle for weeks needs an
-explicit bump: `smart_account.extend_instance_ttl`, `policy_engine.extend_ttl`
-and `intent_registry.extend_intent_ttl` are permissionless and cost only the
-fee, because extending a TTL grants no authority. The mainnet record includes
-one such call. Details and thresholds are in [Deployment](/deployment/).
+Soroban state expires. Entries a treasury touches are extended automatically
+on use, but only once fewer than about 29 days remain and only to about 30
+days. The WASM code entries and the `account_factory` instance expire too.
+`smart_account.extend_instance_ttl`, `policy_engine.extend_ttl` and
+`intent_registry.extend_intent_ttl` are permissionless and cost only the
+fee, because extending a TTL grants no authority.
+
+What runs on its own today: the dApp's hourly payment indexer extends live
+scheduled payments within seven days of expiry. Nothing extends an idle
+treasury's instances, the WASM code or the factory. The dApp repository's
+`scripts/extend-ttl.mjs` does, as a manual operator run: a dry run by
+default, it sends only with `SUBMIT=1` and a funded key. It extends live
+entries; it does not restore archived ones, and the dApp has no restore
+handling either.
+
+::: danger Mainnet expiry around 2027-01-07
+On 2026-12-24 the mainnet code entries, the factory and the three
+treasuries' instances had 14.4 to 16.1 days left, and no extension had been
+sent. Once archived, every call that touches them needs them restored
+first. Dates, cost and the command are in
+[Mainnet deployment](/deployment/mainnet#storage-ttls).
+:::

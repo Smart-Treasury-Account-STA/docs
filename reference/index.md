@@ -51,18 +51,18 @@ treasury does and how to use it in the app, read [How STA works](/).
 
 ## Where to start
 
-| If you want to                             | Read                                               |
-| ------------------------------------------ | -------------------------------------------------- |
-| Learn how a treasury works, in plain words | [How STA works](/)                                 |
-| Understand how the contracts fit together  | [Contract architecture](/contracts/)               |
-| Call the policy layer                      | [PolicyEngine reference](/contracts/policy-engine) |
-| Verify the security claims                 | [Security guarantees](/security/)                  |
-| Run the tests yourself                     | [Running the tests](/testing/)                     |
-| Find the mainnet addresses and hashes      | [Mainnet deployment](/deployment/mainnet)          |
-| Operate a treasury from the dApp           | [Operator guide](/operators/)                      |
-| Review it end to end, rejections included  | [Testing support guide](/operators/testing-guide)  |
-| Integrate from TypeScript                  | [TypeScript SDK](/sdk/)                            |
-| See exactly what is implemented today      | [Status](/status)                                  |
+| If you want to                             | Read                                                                              |
+| ------------------------------------------ | --------------------------------------------------------------------------------- |
+| Learn how a treasury works, in plain words | [How STA works](/)                                                                |
+| Understand how the contracts fit together  | [Contract architecture](/contracts/)                                              |
+| Call the policy layer                      | [PolicyEngine reference](/contracts/policy-engine)                                |
+| Verify the security claims                 | [Security guarantees](/security/)                                                 |
+| Run the tests yourself                     | [Running the tests](/testing/)                                                    |
+| Find the mainnet addresses and hashes      | [Mainnet deployment](/deployment/mainnet)                                         |
+| Operate a treasury from the dApp           | [How STA works](/), then the [Operator guide](/operators/) for what sits under it |
+| Review it end to end, rejections included  | [Testing support guide](/operators/testing-guide)                                 |
+| Integrate from TypeScript                  | [TypeScript SDK](/sdk/)                                                           |
+| See exactly what is implemented today      | [Status](/status)                                                                 |
 
 ## Implementation status
 

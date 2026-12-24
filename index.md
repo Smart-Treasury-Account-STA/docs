@@ -10,10 +10,10 @@ description: STA is a programmable treasury account on Stellar. Your funds stay 
 
 <!--
   The user guide: the "Docs" board of the STA design, rendered by
-  .vitepress/theme/components/GuideLayout.vue. It describes the dApp on its
-  `testnet` branch. What that branch does not do yet sits in a `::: warning`
-  titled "In progress", named on /status#dapp-testnet: remove both when the
-  feature ships.
+  .vitepress/theme/components/GuideLayout.vue. It describes the dApp as
+  deployed on mainnet and testnet (dApp `main` at `3fc3fc0`, 2026-12-24).
+  What the dApp does not do yet sits in a `::: warning` and is listed on
+  /status#dapp: remove both when the feature ships.
 -->
 
 ## Get started
@@ -49,7 +49,7 @@ Each wallet has one or more roles on a treasury. When you open a treasury, STA s
 </div>
 
 ::: danger Before you add a second signer
-All signers must approve, and STA collects one signature per transaction. Once a treasury has a second signer, STA can no longer approve its payments, scheduled payments or signer changes, including removing that signer. STA warns you before you add one. Collecting several signatures in STA is not built yet: see [Status](/status#dapp-testnet).
+All signers must approve, and STA collects one signature per transaction. Once a treasury has a second signer, STA can no longer approve its payments, scheduled payments or signer changes, including removing that signer. STA warns you before you add one. Collecting several signatures in STA is not built yet: see [Status](/status#dapp).
 :::
 
 ## Payments
@@ -59,13 +59,9 @@ Pay in USDC or XLM, now or later.
 <FeatureCards>
 <FeatureCard icon="arrow" title="Single payment" text="One amount to one beneficiary" />
 <FeatureCard icon="users" title="Multiple recipients" text="Several beneficiaries in one payment" />
-<FeatureCard icon="calendar" title="Scheduled payment" text="Paid once, on the date you choose" tag="In progress" tone="progress" />
-<FeatureCard icon="repeat" title="Recurring payment" text="Weekly or monthly, from a first payment to an end date" tag="In progress" tone="progress" />
+<FeatureCard icon="calendar" title="Scheduled payment" text="Paid once, on the date you choose" />
+<FeatureCard icon="repeat" title="Recurring payment" text="Weekly or monthly, from a first payment to an end date" />
 </FeatureCards>
-
-::: warning In progress
-The new payment screens are not in STA yet: the same amount for each recipient or a total to split, a payment on a date, and weekly or monthly payments. Today the Payments page pays one or several beneficiaries, with an amount for each, and schedules a payment by ledger window: a range of Stellar ledgers, a number of runs and an interval in ledgers. See [Status](/status#dapp-testnet).
-:::
 
 ### Scheduled and recurring payments
 
@@ -79,25 +75,15 @@ The new payment screens are not in STA yet: the same amount for each recipient o
 
 </div>
 
-::: warning In progress
-The list of upcoming payments on the Overview, and cancelling from it, are not in STA yet: today you cancel from the Payments page. A signer also still queues each scheduled payment for STA once, with a signed message and no transaction. See [Status](/status#dapp-testnet).
-:::
+Creating one also asks your wallet to sign a short sign-in message, with no transaction and no fee. It lets STA queue the payment for sending, and keeps you signed in for seven days or until you sign out.
 
 ### Revoke all automations
 
 Cancels every scheduled and recurring payment that is still running. Your signers approve each cancellation: one wallet approval per scheduled payment. It is refused while the treasury is paused or frozen. Each cancellation is final, but new scheduled payments can still be created, and immediate payments keep working.
 
-::: warning In progress
-Not in STA yet: until it is, cancel each scheduled payment from the Payments page. See [Status](/status#dapp-testnet).
-:::
-
 ### Internal reference
 
 Add a reference to any payment, like an invoice number. Only the treasury creator sees it, signed in with their wallet. It is not written on-chain.
-
-::: warning In progress
-Not in STA yet. See [Status](/status#dapp-testnet).
-:::
 
 ## Rules
 
@@ -126,13 +112,9 @@ Only addresses on your list can receive payments. If you remove a beneficiary, t
 Anyone can send funds to your treasury.
 
 <FeatureCards>
-<FeatureCard icon="arrow" title="From your wallet" text="Choose USDC or XLM and an amount" tag="In progress" tone="progress" />
+<FeatureCard icon="arrow" title="From your wallet" text="Choose USDC or XLM and an amount" />
 <FeatureCard icon="copy" title="Treasury address" text="Copy the address, it starts with C, and send from any Stellar wallet" />
 </FeatureCards>
-
-::: warning In progress
-Depositing from your connected wallet is not in STA yet. Today, Deposit on the Overview gives you the treasury address to send to. See [Status](/status#dapp-testnet).
-:::
 
 ::: info
 Send only USDC or XLM on the Stellar network. Some exchanges can't send to contract addresses yet.
@@ -156,7 +138,7 @@ Adding or removing a guardian takes effect after about 24 hours. The last guardi
 
 <div class="sta-steps">
 
-1. **A guardian or the treasury creator starts it**
+1. **A guardian starts it**
    With one new wallet
 2. **Guardians approve it**
 3. **Anyone finalizes it**
@@ -170,8 +152,10 @@ Adding or removing a guardian takes effect after about 24 hours. The last guardi
 The treasury creator can cancel a recovery until it is finalized.
 :::
 
-::: warning In progress
-STA has no recovery screens yet. Until it does, a recovery is run directly against the contracts with the Stellar CLI: see [Recovery is pulled, never pushed](/contracts/smart-account#recovery-is-pulled-never-pushed) and [Status](/status#dapp-testnet).
+::: warning Recoveries started outside STA
+STA approves, finalizes and applies a recovery only when one new wallet becomes the only signer, with no policy: the recovery STA starts. Any other request, made for example with the Stellar CLI, is listed in full on Security, and the creator can cancel it there.
+
+After a recovery, the treasury does not appear in the new wallet's My treasuries: STA keeps the owner recorded at creation, and adding a treasury by its address is not built yet. Its names, internal references and Activity can then no longer be read in STA, by the new wallet or by the creator. See [Status](/status#dapp).
 :::
 
 ## Emergency controls {#emergency}
@@ -185,6 +169,6 @@ Both stop every payment, scheduled ones too. Deposits still arrive.
 
 Without an active guardian, a freeze can never be lifted.
 
-::: warning In progress
-The owner pauses, resumes and freezes from Security. A guardian's freeze has no screen in STA yet: until it does, a guardian freezes with the Stellar CLI. See [Status](/status#dapp-testnet).
+::: warning STA does not stop a freeze without guardians
+STA warns before every freeze, but it does not refuse one on a treasury that has no active guardian. Check Members first: a guardian added less than about 24 hours ago is not active yet. See [Status](/status#dapp).
 :::

@@ -5,6 +5,18 @@ Treasury Account end to end and see the intended rejections with their own
 wallet. Every step states what to do and what to expect, so a deviation is a
 finding, not a guess.
 
+::: warning Written for the previous console
+Since 2026-12-24 the production dApp runs a new interface, described in
+[How STA works](/). The walkthrough below was written for, and checked
+against, the console it replaced: the panels, fields and buttons it names
+(for example "Policy rules", **Policy check**, **Queue relayer**) no longer
+exist. The contract behaviour it tests is unchanged: the fail-closed
+policy, the rejection codes, the nonce and version pinning, the relayer's
+limits and the timelocks. The CLI probes below still work as written,
+as long as the mainnet entries they read are live (see
+[Storage TTLs](/deployment/mainnet#storage-ttls)). A walkthrough of the new interface is not written yet; see [Status](/status).
+:::
+
 Two things this guide does **not** do: it never asks you to move real value
 through the documented example treasury (its owner key is published as
 non-confidential in the deployment record), and it never describes a
@@ -15,6 +27,7 @@ rejection you cannot reproduce yourself.
 | Environment              | Where                                                                                                                                                                                                  | Cost                                                                                | Use it for                                                                                  |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Production dApp, mainnet | [`https://smarttreasury.io/app`](https://smarttreasury.io/app)                                                                                                                                         | Real XLM: well under 1 XLM for a full walkthrough on a treasury you deploy yourself | Verifying the shipped product against the live mainnet contracts                            |
+| Testnet dApp             | [`https://testnet.smarttreasury.io/app`](https://testnet.smarttreasury.io/app), public since 2026-12-13                                                                                                | Free ([Friendbot](https://friendbot.stellar.org) funds testnet accounts)            | The same flow without spending XLM, on the same code as production                          |
 | Local dApp, testnet      | `git clone` [`Smart-Treasury-Account-STA/dApp`](https://github.com/Smart-Treasury-Account-STA/dApp), `pnpm install`, copy `.env.example` to `.env.local`, `pnpm dev`, open `http://localhost:3000/app` | Free ([Friendbot](https://friendbot.stellar.org) funds testnet accounts)            | Repeating the same flow without spending XLM, or testing a change before it reaches mainnet |
 
 The `.env.example` file ships with the testnet contract set (the
@@ -24,9 +37,11 @@ registry and the relayer job queue are Postgres tables; the README describes
 the Neon setup and `pnpm db:migrate`), and the `RELAYER_*` variables if you
 want to exercise the relayer section.
 
-::: warning No public testnet site
-The hosted testnet console is not publicly reachable. Test on mainnet with a
-treasury you deploy, or run the dApp locally against testnet.
+::: tip Public testnet site
+Since 2026-12-13 the testnet dApp is public at
+[`testnet.smarttreasury.io/app`](https://testnet.smarttreasury.io/app),
+deployed from the dApp's `testnet` branch. On 2026-12-24 it ran the same
+commit as production.
 :::
 
 ## Setup checklist
@@ -34,7 +49,7 @@ treasury you deploy, or run the dApp locally against testnet.
 - [ ] Freighter (or another Stellar Wallets Kit wallet) installed and switched to the network you are testing. The dApp reads its network from the configured passphrase and shows it in the header (`Stellar mainnet` / `Stellar testnet`); a wallet on the other network cannot produce a valid signature.
 - [ ] The connected wallet holds XLM for fees: about 5 XLM is enough on mainnet for a deploy, a handful of policy writes, and two payments.
 - [ ] A second, existing account to use as payment destination. It must exist on the network (a never-funded `G…` address makes the simulated transaction fail before any contract runs). On testnet, fund it with Friendbot.
-- [ ] Amounts in every form are raw token units with 7 decimals: `10000000` = 1 XLM. Write down the numbers you intend to use before you start.
+- [ ] Amounts: the current interface takes them in tokens (`1.5` = 1.5 XLM). The previous console, which the steps below describe, took raw token units with 7 decimals (`10000000` = 1 XLM), as the contracts and the CLI still do. Write down the numbers you intend to use before you start.
 - [ ] For the relayer steps: a wallet that signs for the treasury (queueing and **Execute** ask it to sign a message; no operator token is involved), and, on a local run, the server-side `RELAYER_*` variables in `.env.local`: `RELAYER_ADMIN_TOKEN` (any long random string; it signs the wallet sessions and authorizes `pnpm relayer:run`, it never reaches the browser) and an executor account that exists and is funded on the network (`RELAYER_EXECUTOR_SECRET`, `NEXT_PUBLIC_RELAYER_EXECUTOR_ADDRESS`). On the production dApp there is nothing to set up: its executor is funded and a schedule runs due jobs.
 
 ## Walkthrough
@@ -212,11 +227,12 @@ manual deployment
 ([`docs/TESTNET_DEPLOYMENT.md`](https://github.com/Smart-Treasury-Account-STA/smart-contracts/blob/main/docs/TESTNET_DEPLOYMENT.md)
 §5). The mainnet contracts run the same source at the recorded hashes.
 
-::: warning Recovery has no dApp screen yet
-Opening, approving, and finalizing a recovery are contract entrypoints (see
-[SmartAccount](/contracts/smart-account)) without a screen in the current
-dApp; the console covers guardian registration and lookup only. Exercise the
-rest with the CLI or the SDK.
+::: warning Recovery screens since 2026-12-24
+The previous console covered guardian registration and lookup only. Since
+2026-12-24, Security in the dApp opens, approves, finalizes, applies and
+cancels a recovery, and requests and applies a guardian freeze (see
+[How STA works](/#guardians)). The delays above still apply, so these flows
+take several days on mainnet; they have not been exercised there yet.
 :::
 
 ## Reference record and reproducible probes
